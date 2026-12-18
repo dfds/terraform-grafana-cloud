@@ -65,6 +65,11 @@ resource "onepassword_item" "stack_vault_item" {
         value = try(grafana_cloud_stack_service_account_token.editor[0].key, "Not created for this entry!")
       }
     }
+    field {
+      label = "grafana-api-token (sa-reader)"
+      type  = "CONCEALED"
+      value = grafana_cloud_stack_service_account_token.reader.key
+    }
   }
   section {
     label = "Prometheus (metrics) connection details:"
