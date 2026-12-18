@@ -156,6 +156,11 @@ variable "service_account_editor_permissions" {
   description = "List of permissions for the service account for stack editors"
 }
 
+variable "service_account_reader_permissions" {
+  type        = list(string)
+  description = "List of permissions for the service account for stack readers"
+}
+
 variable "enable_sso_azuread" {
   type        = bool
   default     = false

@@ -1,6 +1,7 @@
 locals {
   service_account_name        = "terraform-sa"
   service_account_editor_name = "sa-editor"
+  service_account_reader_name = "sa-reader"
   otlp_name                   = "${var.slug}-otlp-access"
   read_only_name              = "${var.slug}-read-only-access"
   read_only_multi_stack       = "${var.slug}-read-only-multi-stack-access"
@@ -61,6 +62,31 @@ resource "grafana_role_assignment_item" "editor" {
 
   role_uid           = data.grafana_role.this[each.value].uid
   service_account_id = trimprefix(grafana_cloud_stack_service_account.editor[0].id, "${var.slug}:")
+}
+
+resource "grafana_cloud_stack_service_account" "reader" {
+  provider   = grafana.cloud
+  stack_slug = grafana_cloud_stack.this.slug
+
+  name        = local.service_account_reader_name
+  role        = "Viewer"
+  is_disabled = false
+}
+
+resource "grafana_cloud_stack_service_account_token" "reader" {
+  provider   = grafana.cloud
+  stack_slug = grafana_cloud_stack.this.slug
+
+  name               = "${local.service_account_reader_name}-key"
+  service_account_id = grafana_cloud_stack_service_account.reader.id
+}
+
+resource "grafana_role_assignment_item" "reader" {
+  provider = grafana.stack
+  for_each = toset(var.service_account_reader_permissions)
+
+  role_uid           = data.grafana_role.this[each.value].uid
+  service_account_id = trimprefix(grafana_cloud_stack_service_account.reader.id, "${var.slug}:")
 }
 
 resource "aws_ssm_parameter" "grafana_cloud_stack_service_account_token" {
